@@ -1,3 +1,5 @@
+# Creating a configuration
+
 Let's say you want to create the following web chat configuration:
 ```yaml
 # This is the default WebChat configuration
@@ -35,8 +37,8 @@ channels:
   members:
   - User1
 ```
-### 1. step
-Create a class which extends `de.exlll.configlib.Configuration`
+### 1. Create a configuration
+Create a class which extends `de.exlll.configlib.Configuration`.
 ```java
 import de.exlll.configlib.Configuration;
 
@@ -48,9 +50,9 @@ public final class WebchatConfig extends Configuration {
     }
 }
 ```
-### 2. step
-Create some classes to hold information. 
-Be aware that custom classes must have a constructor with no arguments.
+### 2. Create custom classes (optional)
+Create some classes to hold the necessary information. 
+Be aware that custom classes must have a no-arguments constructor.
 ```java
 import de.exlll.configlib.Configuration;
 
@@ -80,11 +82,21 @@ public final class WebchatConfig extends Configuration {
     }
 }
 ```
-### 3. step
-Add attributes. If you want to use lists, sets or maps containing objects of custom classes, 
-you have to use `ConfigList`, `ConfigSet`, `ConfigMap`, respectively. If you use
-other map types or collections (e.g. `ArrayList`), your objects won't be properly (de-)serialized.
-However, you can still use other map types and collections for simple types like `String` or `Integer`.
+### 3. Add attributes
+You can add attributes to configuration class whose type is one of the following:
+- a simple type, which are all primitive types (e.g. `boolean`, `int`), their wrapper types (e.g.
+`Boolean`, `Integer`) and strings
+- `List`s, `Set`s and `Map`s of simple types (e.g `List<Double>`) or other lists, sets and maps
+(e.g. `List<List<Map<String, Integer>>>`)
+- custom types which have a no-argument constructor,
+- `ConfigList`s, `ConfigSet`s and `ConfigMap`s of custom types
+
+If you want to use lists, sets or maps containing objects of custom types,
+you have to use `ConfigList`, `ConfigSet` or `ConfigMap`, respectively. If you don't use these
+special classes for storing custom objects, the stored objects won't be properly (de-)serialized.
+
+**NOTE:** all attribute values _must_ be non-null. If any value is `null`, serialization
+will fail with a `NullPointerException`.
 ```java
 import de.exlll.configlib.ConfigList;
 import de.exlll.configlib.ConfigMap;
@@ -103,12 +115,13 @@ public final class WebchatConfig extends Configuration {
     public WebchatConfig(Path configPath) {
         super(configPath);
     }
-    
+
    /* other classes and methods */
 }
 ```
-### 4. step
-Add comments. 
+### 4. Add comments
+Comments can only be added to the configuration class or its attributes. 
+Comments you add to other custom classes or their attributes will be ignored.
 ```java
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.ConfigList;
@@ -133,12 +146,12 @@ public final class WebchatConfig extends Configuration {
     public WebchatConfig(Path configPath) {
         super(configPath);
     }
-    
+
    /* other classes and methods */
 }
 ```
-### 5. step
-Add default values.
+### 5. Add default values.
+Add some default values for list, sets and maps.
 ```java
 /* imports */
 public final class WebchatConfig extends Configuration {
