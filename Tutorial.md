@@ -1,4 +1,4 @@
-# Creating a configuration
+## Creating a configuration
 
 Let's say you want to create the following web chat configuration:
 ```yaml
@@ -7,7 +7,7 @@ Let's say you want to create the following web chat configuration:
 
 ipAddress: 127.0.0.1
 port: 12345
-# Users mapped to users
+# Usernames mapped to users
 users:
   User1:
     email: user1@example.com
@@ -50,7 +50,7 @@ public final class WebchatConfig extends Configuration {
     }
 }
 ```
-### 2. Create custom classes (optional)
+### 2. Create custom classes
 Create some classes to hold the necessary information. 
 Be aware that custom classes must have a no-arguments constructor.
 ```java
@@ -64,21 +64,21 @@ public final class WebchatConfig extends Configuration {
         super(configPath);
     }
 
-    private static final class User {
+    public static final class User {
         private String email;
         private Credentials credentials;
     }
 
-    private static final class Credentials {
+    public static final class Credentials {
         private String username;
         private String password;
     }
 
-    private static final class Channel {
-        private int channelId;
-        private String channelName;
+    public static final class Channel {
+        private int id;               // channel id
+        private String name;          // channel name
         private String owner;         // username of the owner
-        private List<String> members; // other user names
+        private List<String> members; // other usernames
     }
 }
 ```
@@ -107,6 +107,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class WebchatConfig extends Configuration {
+    // private String s; // fails with a NullPointerException if not assigned a value
     private String ipAddress = "127.0.0.1";
     private int port = 12345;
     private Map<String, User> users = new ConfigMap<>(String.class, User.class);
@@ -139,7 +140,7 @@ import java.util.Map;
 public final class WebchatConfig extends Configuration {
     private String ipAddress = "127.0.0.1";
     private int port = 12345;
-    @Comment("Users mapped to users")
+    @Comment("Usernames mapped to users")
     private Map<String, User> users = new ConfigMap<>(String.class, User.class);
     private List<Channel> channels = new ConfigList<>(Channel.class);
 
@@ -150,8 +151,8 @@ public final class WebchatConfig extends Configuration {
    /* other classes and methods */
 }
 ```
-### 5. Add default values.
-Add some default values for list, sets and maps.
+### 5. Add default values
+Add some default values for lists, sets and maps.
 ```java
 /* imports */
 public final class WebchatConfig extends Configuration {
