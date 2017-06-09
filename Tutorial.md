@@ -197,3 +197,28 @@ public final class WebchatConfig extends Configuration {
     
    /* other classes and methods */
 }
+```
+
+### 6. Create an instance of your configuration
+Create a `java.nio.file.Path` object and pass it to the configuration constructor.
+```java
+/* imports */
+public final class WebchatConfig extends Configuration {
+    /*...*/
+    public static void main(String[] args) {
+        File configFolder = new File("folder");
+        File configFile = new File(configFolder, "config.yml");
+        Path path = configFile.toPath();
+        /* of course, you can skip the above steps and directly
+         * create a Path object using Paths.get(...) */
+        WebchatConfig config = new WebchatConfig(path);
+        try {
+            config.loadAndSave();
+            System.out.println(config.getIpAddress());
+            System.out.println(config.getPort());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
