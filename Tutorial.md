@@ -51,8 +51,8 @@ public final class WebchatConfig extends Configuration {
 }
 ```
 ### 2. Create custom classes
-Create some classes to hold the necessary information. 
-Be aware that custom classes must have a no-arguments constructor.
+Create some classes to hold the necessary information and assign default values to their
+attributes. Be aware that custom classes must have a no-arguments constructor.
 ```java
 import de.exlll.configlib.Configuration;
 
@@ -65,20 +65,20 @@ public final class WebchatConfig extends Configuration {
     }
 
     public static final class User {
-        private String email;
-        private Credentials credentials;
+        private String email = "";
+        private Credentials credentials = new Credentials();
     }
 
     public static final class Credentials {
-        private String username;
-        private String password;
+        private String username = "";
+        private String password = "";
     }
 
     public static final class Channel {
-        private int id;               // channel id
-        private String name;          // channel name
-        private String owner;         // username of the owner
-        private List<String> members; // other usernames
+        private int id;            // channel id
+        private String name = "";  // channel name
+        private String owner = ""; // username of the owner
+        private List<String> members = new ArrayList<>(); // other usernames
     }
 }
 ```
@@ -188,12 +188,10 @@ public final class WebchatConfig extends Configuration {
     }
 
     private User createNewUser(String email, String username, String password) {
-        Credentials credentials = new Credentials();
-        credentials.username = username;
-        credentials.password = password;
         User user = new User();
         user.email = email;
-        user.credentials = credentials;
+        user.credentials.username = username;
+        user.credentials.password = password;
         return user;
     }
     
