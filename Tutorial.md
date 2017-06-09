@@ -52,7 +52,7 @@ public final class WebchatConfig extends Configuration {
 ```
 ### 2. Create custom classes
 Create some classes to hold the necessary information and assign default values to their
-attributes. Be aware that custom classes must have a no-arguments constructor.
+fields. Be aware that custom classes must have a no-arguments constructor.
 ```java
 import de.exlll.configlib.Configuration;
 
@@ -82,8 +82,8 @@ public final class WebchatConfig extends Configuration {
     }
 }
 ```
-### 3. Add attributes
-You can add attributes to configuration class whose type is one of the following:
+### 3. Add fields
+You can add fields to a configuration class whose type is one of the following:
 - a simple type, which are all primitive types (e.g. `boolean`, `int`), their wrapper types (e.g.
 `Boolean`, `Integer`) and strings
 - `List`s, `Set`s and `Map`s of simple types (e.g `List<Double>`) or other lists, sets and maps
@@ -95,7 +95,9 @@ If you want to use lists, sets or maps containing objects of custom types,
 you have to use `ConfigList`, `ConfigSet` or `ConfigMap`, respectively. If you don't use these
 special classes for storing custom objects, the stored objects won't be properly (de-)serialized.
 
-**NOTE:** all attribute values _must_ be non-null. If any value is `null`, serialization
+If you don't want a field to be serialized, make it `final`, `static` or `transient`.
+
+**NOTE:** all field values _must_ be non-null. If any value is `null`, serialization
 will fail with a `NullPointerException`.
 ```java
 import de.exlll.configlib.ConfigList;
@@ -121,8 +123,8 @@ public final class WebchatConfig extends Configuration {
 }
 ```
 ### 4. Add comments
-Comments can only be added to the configuration class or its attributes. 
-Comments you add to other custom classes or their attributes will be ignored.
+Comments can only be added to the configuration class or its fields.
+Comments you add to other custom classes or their fields will be ignored.
 ```java
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.ConfigList;
@@ -156,7 +158,7 @@ Add some default values for lists, sets and maps.
 ```java
 /* imports */
 public final class WebchatConfig extends Configuration {
-    /* attributes */
+    /* fields */
 
     public WebchatConfig(Path configPath) {
         super(configPath);
