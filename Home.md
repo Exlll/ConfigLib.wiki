@@ -1,1 +1,1 @@
-Welcome to the ConfigLib wiki!
+### [Tutorial](https://github.com/Exlll/ConfigLib/wiki/Tutorial)
