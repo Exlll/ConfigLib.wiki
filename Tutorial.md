@@ -1,5 +1,3 @@
-## Tutorial
-
 This tutorial is intended to show most of the features of this library, so let's say that
 we want to create the following configuration file for some kind of game:
 
