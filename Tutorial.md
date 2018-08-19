@@ -1,3 +1,5 @@
+## Tutorial
+
 This tutorial is intended to show most of the features of this library, so let's say that
 we want to create the following configuration file for some kind of game:
 
@@ -110,7 +112,7 @@ Next we have to create a constructor that matches super. If we don't pass a
 `BukkitYamlProperties` object to the super call, the `BukkitYamlProperties.DEFAULT`
 instance is used. But because we want to format the field names of our configuration
 (so that we can write 'winMessage' in Java which becomes 'win_message' in YAML), we
-have to pass a `BukkitYamlProperties` object that uses a different 
+have to pass a `BukkitYamlProperties` object that uses a different
 `FieldNameFormatter` (see [11.](https://github.com/Exlll/ConfigLib/wiki/Tutorial#11-use-gameconfig)).
 
 ```java
@@ -119,7 +121,7 @@ public final class GameConfig extends BukkitYamlConfiguration {
         super(path, properties);
     }
 
-    // uses BukkitYamlProperties.DEFAULT instance 
+    // uses BukkitYamlProperties.DEFAULT instance
     // public GameConfig(Path path) {
     //     super(path);
     // }
@@ -154,7 +156,7 @@ public final class GameConfig extends BukkitYamlConfiguration  {
 ```
 
 Remember that `null` values are not allowed. All non-primitive fields must be
-assigned some non-`null` default value.  
+assigned some non-`null` default value.
 
 #### 5. Add `teamMembers`
 
@@ -182,10 +184,10 @@ we create a `User` and a `Credentials` class and annotate them as
 final class Credentials {
     private String username;
     private String password;
-    
+
     // ConfigurationElements must have a no-args constructor (can be private)
-    private Credentials() {}
-    
+    private Credentials() { this("", ""); }
+
     public Credentials(String username, String password) {
         this.username = username;
         this.password = password;
@@ -198,7 +200,7 @@ final class User {
     private Credentials credentials;
     private String email;
 
-    private User() {}
+    private User() { this("", "", ""); }
 
     public User(String username, String password, String email) {
         this.credentials = new Credentials(username, password);
@@ -213,7 +215,7 @@ Now we can use the `User` class for our `moderator` field:
 ```java
 public final class GameConfig extends BukkitYamlConfiguration {
     // ...
-    private User moderator = new User("alex", "a@b.c", "123");
+    private User moderator = new User("alex", "123", "a@b.c");
     // ...
 }
 ```
@@ -226,7 +228,7 @@ for your program, it must initialize the fields to some non-`null` value.
 
 The `usersByName` field is a map that maps user names to `User` instances.
 That means we have to use the `@ElementType` annotation.
- 
+
 ```java
 public final class GameConfig extends BukkitYamlConfiguration {
     // ...
@@ -236,8 +238,8 @@ public final class GameConfig extends BukkitYamlConfiguration {
 
     private Map<String, User> initUsersByName() {
         Map<String, User> usersByName = new HashMap<>();
-        usersByName.put("Pete", new User("Pete", "pete@example.com", "123"));
-        usersByName.put("Mary", new User("Mary", "mary@example.com", "456"));
+        usersByName.put("Pete", new User("Pete", "123", "pete@example.com"));
+        usersByName.put("Mary", new User("Mary", "456", "mary@example.com"));
         // ...
         return usersByName;
     }
@@ -249,7 +251,7 @@ public final class GameConfig extends BukkitYamlConfiguration {
 The types of `firstPrize` and `consolationPrizes` are `ItemStack` and `List<ItemStack>`,
 respectively. Because a `BukkitYamlConfiguration` knows how to serialize `ItemStack`
 instances, we need to tell the library not to try to convert them. This can be done
-by using the `@NoConvert` annotation. 
+by using the `@NoConvert` annotation.
 
 ```java
 public final class GameConfig extends BukkitYamlConfiguration {
@@ -278,7 +280,7 @@ public final class GameConfig extends BukkitYamlConfiguration {
 #### 9. Add `prohibitedItems`
 
 The `prohibitedItems` field is a list of `Material`s. Since this library supports
-converting enums, we just have to use the `@ElementType` annotation. 
+converting enums, we just have to use the `@ElementType` annotation.
 
 ```java
 public final class GameConfig extends BukkitYamlConfiguration {
@@ -294,7 +296,7 @@ public final class GameConfig extends BukkitYamlConfiguration {
 #### 10. Add `arenaHeight` and `arenaCenter`
 
 The `arenaHeight` can simply be represented by an `int` field. The `arenaCenter`
-is of type `Location`. We could again use the `@NoConvert` annotation but this 
+is of type `Location`. We could again use the `@NoConvert` annotation but this
 would result in a different representation. Instead, we are going to implement our
 `Converter`.
 
@@ -414,7 +416,7 @@ public final class GamePlugin extends JavaPlugin {
 final class GameConfig extends BukkitYamlConfiguration {
     @Comment("Valid color codes: &4, &c, &e")
     private String winMessage = "&4YOU  WON";
-    private User moderator = new User("alex", "a@b.c", "123");
+    private User moderator = new User("alex", "123", "a@b.c");
     private List<String> blockedUsers = Arrays.asList("root", "john");
     private List<List<String>> teamMembers = Arrays.asList(
             Arrays.asList("Pete", "Mary", "Alice", "Leo"),
@@ -445,16 +447,16 @@ final class GameConfig extends BukkitYamlConfiguration {
         super(path, properties);
     }
 
-    private HashMap<String, User> initUsersByName() {
-        HashMap<String, User> usersByName = new HashMap<>();
-        usersByName.put("Pete", new User("Pete", "pete@example.com", "123"));
-        usersByName.put("Mary", new User("Mary", "mary@example.com", "456"));
-        usersByName.put("Alice", new User("Alice", "alice@example.com", "789"));
-        usersByName.put("Leo", new User("Leo", "leo@example.com", "135"));
-        usersByName.put("Eli", new User("Eli", "eli@example.com", "246"));
-        usersByName.put("Eve", new User("Eve", "eve@example.com", "357"));
-        usersByName.put("Paul", new User("Paul", "paul@example.com", "468"));
-        usersByName.put("Patrick", new User("Patrick", "patrick@example.com", "579"));
+    private Map<String, User> initUsersByName() {
+        Map<String, User> usersByName = new HashMap<>();
+        usersByName.put("Pete", new User("Pete", "123", "pete@example.com"));
+        usersByName.put("Mary", new User("Mary", "456", "mary@example.com"));
+        usersByName.put("Alice", new User("Alice", "789", "alice@example.com"));
+        usersByName.put("Leo", new User("Leo", "135", "leo@example.com"));
+        usersByName.put("Eli", new User("Eli", "246", "eli@example.com"));
+        usersByName.put("Eve", new User("Eve", "357", "eve@example.com"));
+        usersByName.put("Paul", new User("Paul", "468", "paul@example.com"));
+        usersByName.put("Patrick", new User("Patrick", "579", "patrick@example.com"));
         return usersByName;
     }
 
@@ -495,7 +497,7 @@ final class User {
     private Credentials credentials;
     private String email;
 
-    private User() {}
+    private User() { this("", "", ""); }
 
     public User(String username, String password, String email) {
         this.credentials = new Credentials(username, password);
@@ -509,7 +511,7 @@ final class Credentials {
     private String password;
 
     // ConfigurationElements must have a no-args constructor (can be private)
-    private Credentials() {}
+    private Credentials() { this("", ""); }
 
     public Credentials(String username, String password) {
         this.username = username;
