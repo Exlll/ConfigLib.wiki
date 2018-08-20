@@ -1,5 +1,3 @@
-## Tutorial
-
 This tutorial is intended to show most of the features of this library, so let's say that
 we want to create the following configuration file for some kind of game:
 
@@ -220,9 +218,8 @@ public final class GameConfig extends BukkitYamlConfiguration {
 }
 ```
 
-`ConfigurationElement`s must have a no-args constructor which is to create
-instances of a given element. If the no-args constructor is a valid constructor
-for your program, it must initialize the fields to some non-`null` value.
+`ConfigurationElement`s must have a no-args constructor which is used to create
+instances of a given element.
 
 #### 7. Add `usersByName`
 
@@ -298,7 +295,7 @@ public final class GameConfig extends BukkitYamlConfiguration {
 The `arenaHeight` can simply be represented by an `int` field. The `arenaCenter`
 is of type `Location`. We could again use the `@NoConvert` annotation but this
 would result in a different representation. Instead, we are going to implement our
-`Converter`.
+own `Converter`.
 
 First we have to create a class that implements `Converter<Location, String>`:
 
