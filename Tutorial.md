@@ -348,8 +348,8 @@ public final class GameConfig extends BukkitYamlConfiguration {
 
 Before we can use our new configuration, we have to instantiate it by passing
 a `Path` and a `BukkitYamlProperties` object to its constructor. In this case
-the `BukkitYamlProperties` is used to change the formatting and to append
-additional text to the created configuration file.
+the `BukkitYamlProperties` is used to change the formatting of field names,
+to append text to the configuration file and to add an additional field filter.
 
 ```java
 public final class GamePlugin extends JavaPlugin {
@@ -359,12 +359,12 @@ public final class GamePlugin extends JavaPlugin {
         Path configPath = new File(getDataFolder(), "config.yml").toPath();
 
         BukkitYamlProperties properties = BukkitYamlProperties.builder()
+                .addFilter(field -> !field.getName().startsWith("ignore"))
                 .setFormatter(FieldNameFormatters.LOWER_UNDERSCORE)
                 .setAppendedComments(Arrays.asList(
                         "", "Remember to play fair!"
                 ))
                 .build();
-
         GameConfig config = new GameConfig(configPath, properties);
         config.loadAndSave();
     }
@@ -400,6 +400,7 @@ public final class GamePlugin extends JavaPlugin {
         Path configPath = new File(getDataFolder(), "config.yml").toPath();
 
         BukkitYamlProperties properties = BukkitYamlProperties.builder()
+                .addFilter(field -> !field.getName().startsWith("ignore"))
                 .setFormatter(FieldNameFormatters.LOWER_UNDERSCORE)
                 .setAppendedComments(Arrays.asList(
                         "", "Remember to play fair!"
@@ -439,6 +440,8 @@ final class GameConfig extends BukkitYamlConfiguration {
     private Location arenaCenter = new Location(
             Bukkit.getWorld("world"), 0, 128, 0
     );
+    private String ignoreMe = "1";
+    private String ignoreMeToo = "2";
 
     public GameConfig(Path path, BukkitYamlProperties properties) {
         super(path, properties);
@@ -500,6 +503,14 @@ final class User {
         this.credentials = new Credentials(username, password);
         this.email = email;
     }
+
+    public Credentials getCredentials() {
+        return credentials;
+    }
+
+    public String getEmail() {
+        return email;
+    }
 }
 
 @ConfigurationElement
@@ -513,6 +524,14 @@ final class Credentials {
     public Credentials(String username, String password) {
         this.username = username;
         this.password = password;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
     }
 }
 ```
