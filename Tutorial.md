@@ -1,7 +1,3 @@
-# This tutorial will be updated to version 4.0.0 shortly.
-
-Check out the [releases page](https://github.com/Exlll/ConfigLib/releases/tag/v4.0.0) to see what has changed.
-
 ### Introduction
 
 **This tutorial is intended to show most features of this library by going step-by-step
@@ -69,28 +65,30 @@ FORBIDDEN_BLOCKS:
   - LAVA
   - BARRIER
 MODERATOR:
-  UUID: a45e0532-27f4-4883-aa1c-dc9ac988e3cd
+  UUID: 3fc1e4c3-0d6a-4342-a159-4b0fbd78cda8
   NAME: Mod
   # The moderators email
   # It must be valid!
   EMAIL: mod@admin.com
 TEAMS:
   BLOCK_PLACE:
-    - UUID: 8b41f31f-a663-4d1e-b08f-29bf2cf6ab57
+    - UUID: 5621f3b8-cbab-4571-ba97-a4ff3da59b33
       NAME: Eve
       TEAM_ROLE: LEADER
-    - UUID: 768f3e0f-7bc4-49f1-b72d-d50895e3699e
+    - UUID: 5b0c7fc3-2da6-48a1-bc06-1b4daa0f6881
       NAME: Dave
       TEAM_ROLE: MEMBER
   BLOCK_BREAK:
-    - UUID: 08a253d1-490c-42d6-b01f-681d3a6584b1
+    - UUID: a4bc6c3e-8159-431d-abde-0b19697d5505
       NAME: Alice
       TEAM_ROLE: LEADER
-    - UUID: 8672ab2b-bbd9-4be4-8eeb-1b3770b94ae9
+    - UUID: e3a2fcdb-a9be-4396-ad43-32a8339220b3
       NAME: Bob
       TEAM_ROLE: MEMBER
-ARENA_RADIUS: 10
-ARENA_CENTER: world;0;0
+ARENA:
+  ARENA_RADIUS: 10
+  # The world and x and z coordinates of the arena.
+  ARENA_CENTER: world;0;0
 
 # Authors: Exlll
 ```
@@ -164,7 +162,7 @@ public final class GameConfig {
 #### 5. Add a set of blocks that are not allowed to be placed.
 
 We don't want the users to place lava or barrier blocks which we can identify by their
-`Material` type.
+`Material` type. `Material` is an enum type, and you can use any Java enum type with this library.
 
 ```java 
 @Configuration
@@ -251,28 +249,39 @@ if you do this, only the fields of the `User` class will be written but the `ema
 
 #### 8. Add arena
 
-While we also could model the arena as its own class, we will just add the fields directly to our
-`GameConfig`. An arena is defined by its center, a `Location`, and radius, an `int`. We can add both
-of these directly to the configuration because `Location` is one of the Bukkit types that can be
-serialized of out the box.
+Since this library supports Java records, we can easily model our arena as one. The arena is defined
+by its center, a `Location`, and radius, an `int`. We can add both of these directly as record
+components because `Location` is one of the Bukkit types that can be serialized of out the box.
 
 ```java 
 @Configuration
 public final class GameConfig {
     // ...
-    private int arenaRadius = 10;
-    private Location arenaCenter = new Location(Bukkit.getWorld("world"), 0, 0, 0);
+    private Arena arena = new Arena(10, new Location(Bukkit.getWorld("world"), 0, 0, 0));
+
+    record Arena(
+            int arenaRadius,
+            @Comment("The world and x and z coordinates of the arena.")
+            Location arenaCenter
+    ) {}
 }
 ```
 
-However, because we don't like how `Location` is serialized by default, we are going to write a
-custom serializer for it.
+Note that records don't need to be annotated with `@Configuration`. Also note that record components
+can be commented as well!
+
+#### 9. Add custom `Location` serializer
+
+Because we don't like how `Location` is serialized by default, we are going to write a custom
+serializer for it. We can do so by implementing the `Serializer` interface.
+
+To identify the center of our arena, we just need the world as well as the x- and z-coordinates.
 
 ```java 
 @Configuration
 public final class GameConfig {
     // ...
-    static final class LocationStringConverter implements Serializer<Location, String> {
+    static final class LocationStringSerializer implements Serializer<Location, String> {
         @Override
         public String serialize(Location location) {
             String worldName = location.getWorld().getName();
@@ -293,10 +302,10 @@ public final class GameConfig {
 }
 ```
 
-This serializer needs to be added to a `ConfigurationProperties` object. We are going to do that in
-the last step.
+Now that we defined a custom serializer, it still needs to be added to a `ConfigurationProperties`
+object. We are going to do that in the last step.
 
-#### 9. Add internal fields
+#### 10. Add internal fields
 
 We also wanted to add some internal fields which should be ignored when the configuration is
 serialized. One way to do this is to make the fields `final`, `static`, `transient`, or to annotate
@@ -340,14 +349,14 @@ public final class GamePlugin extends JavaPlugin {
                         """
                 )
                 .footer("Authors: Exlll")
-                .addSerializer(Location.class, new GameConfig.LocationStringConverter())
-                .setFieldFormatter(FieldFormatters.UPPER_UNDERSCORE)
+                .addSerializer(Location.class, new GameConfig.LocationStringSerializer())
+                .setNameFormatter(NameFormatters.UPPER_UNDERSCORE)
                 .setFieldFilter(field -> !field.getName().startsWith("internal"))
                 .build();
 
         Path configFile = new File(getDataFolder(), "config.yml").toPath();
 
-        GameConfig config = Configurations.updateYamlConfiguration(
+        GameConfig config = YamlConfigurations.update(
                 configFile,
                 GameConfig.class,
                 properties
@@ -355,6 +364,7 @@ public final class GamePlugin extends JavaPlugin {
 
         System.out.println(config.getWinMessage());
         System.out.println(config.getLoseMessage());
+        System.out.println(config.getArena());
     }
 }
 ```
@@ -407,8 +417,7 @@ public final class GameConfig {
                     new Participant(UUID.randomUUID(), "Dave", Role.MEMBER)
             )
     );
-    private int arenaRadius = 10;
-    private Location arenaCenter = new Location(Bukkit.getWorld("world"), 0, 0, 0);
+    private Arena arena = new Arena(10, new Location(Bukkit.getWorld("world"), 0, 0, 0));
     private int internal1 = 20;
     private String internal2 = "30";
 
@@ -460,7 +469,7 @@ public final class GameConfig {
 
     enum Permission {BLOCK_BREAK, BLOCK_PLACE}
 
-    static final class LocationStringConverter implements Serializer<Location, String> {
+    static final class LocationStringSerializer implements Serializer<Location, String> {
         @Override
         public String serialize(Location location) {
             String worldName = location.getWorld().getName();
@@ -478,15 +487,22 @@ public final class GameConfig {
             return new Location(world, x, 0, z);
         }
     }
+
+    record Arena(
+            int arenaRadius,
+            @Comment("The world and x and z coordinates of the arena.")
+            Location arenaCenter
+    ) {}
+    
     // GETTERS ...
 }
 ```
 
 ```java
 import de.exlll.configlib.ConfigLib;
-import de.exlll.configlib.Configurations;
-import de.exlll.configlib.FieldFormatters;
+import de.exlll.configlib.NameFormatters;
 import de.exlll.configlib.YamlConfigurationProperties;
+import de.exlll.configlib.YamlConfigurations;
 import org.bukkit.Location;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -504,14 +520,14 @@ public final class GamePlugin extends JavaPlugin {
                         """
                 )
                 .footer("Authors: Exlll")
-                .addSerializer(Location.class, new GameConfig.LocationStringConverter())
-                .setFieldFormatter(FieldFormatters.UPPER_UNDERSCORE)
+                .addSerializer(Location.class, new GameConfig.LocationStringSerializer())
+                .setNameFormatter(NameFormatters.UPPER_UNDERSCORE)
                 .setFieldFilter(field -> !field.getName().startsWith("internal"))
                 .build();
 
         Path configFile = new File(getDataFolder(), "config.yml").toPath();
 
-        GameConfig config = Configurations.updateYamlConfiguration(
+        GameConfig config = YamlConfigurations.update(
                 configFile,
                 GameConfig.class,
                 properties
@@ -519,6 +535,7 @@ public final class GamePlugin extends JavaPlugin {
 
         System.out.println(config.getWinMessage());
         System.out.println(config.getLoseMessage());
+        System.out.println(config.getArena());
     }
 }
 ```
