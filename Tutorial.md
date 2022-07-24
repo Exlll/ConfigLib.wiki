@@ -1,3 +1,7 @@
+# This tutorial will be updated to version 4.0.0 shortly.
+
+Check out the [releases page](https://github.com/Exlll/ConfigLib/releases/tag/v4.0.0) to see what has changed.
+
 ### Introduction
 
 **This tutorial is intended to show most features of this library by going step-by-step
